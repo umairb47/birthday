@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#2a0b3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>🎁 A Little Surprise For You</title>
+<title>🎁 A Mini Surprise For You</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff4f8b;--purple:#7b2ff7;--green:#22c55e;--red:#ef4444}
@@ -20,13 +20,14 @@ body{font-family:'Poppins',-apple-system,sans-serif;color:#2b2b2b;touch-action:m
 @keyframes rise{to{transform:translateY(-115vh) rotate(35deg);opacity:0}}
 #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;
   padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
-.card{background:#fff;width:100%;max-width:400px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:26px;padding:30px 22px;text-align:center;
+.card{background:#fff;width:100%;max-width:420px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:26px;padding:30px 22px;text-align:center;
   box-shadow:0 25px 60px rgba(0,0,0,.45);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .step{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--purple);font-weight:600;margin-bottom:10px}
 .emoji{font-size:52px;margin-bottom:8px}
-h2{font-size:21px;margin-bottom:6px;color:#1f1f1f;line-height:1.3}
-.sub{font-size:14px;color:#777;margin-bottom:22px;line-height:1.5}
+h2{font-size:21px;margin-bottom:22px;color:#1f1f1f;line-height:1.35}
+.hl{background:linear-gradient(135deg,#ffe0ec,#efe4ff);color:#c2185b;padding:2px 10px;border-radius:10px;font-weight:700;white-space:nowrap}
+.sub{font-size:14px;color:#777;margin-bottom:22px;line-height:1.6}
 .note{font-size:12px;color:#999;margin-top:16px}
 .btns{display:flex;gap:12px;justify-content:center}
 .btns .btn{flex:1}
@@ -42,7 +43,7 @@ h2{font-size:21px;margin-bottom:6px;color:#1f1f1f;line-height:1.3}
 .names .btn.right{background:var(--green);color:#fff}
 .msg{margin-top:16px;padding:12px 14px;border-radius:14px;font-size:14px;display:none;line-height:1.55;text-align:center}
 .msg.show{display:block;animation:pop .3s}
-.msg small{opacity:.8}
+.msg small{opacity:.85}
 .msg.err{background:#fde8e8;color:#b91c1c;border:1px solid #fca5a5}
 .msg.ok{background:#e7f8ee;color:#15803d;border:1px solid #86efac}
 .hint{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed #fca5a5;color:#92400e}
@@ -61,13 +62,15 @@ input.bad{border-color:var(--red)}
 .balloon{position:fixed;bottom:-160px;width:52px;height:66px;border-radius:50% 50% 48% 48%;z-index:5;animation:float linear forwards;pointer-events:none;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
 .balloon::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:65px;background:rgba(255,255,255,.6)}
 @keyframes float{to{transform:translateY(-135vh) translateX(var(--drift))}}
-.big{font-family:'Great Vibes',cursive;font-size:50px;line-height:1.1;margin-bottom:6px;
+.big{font-family:'Great Vibes',cursive;font-size:52px;line-height:1.1;margin-bottom:4px;
   background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
-.wish{font-size:15px;color:#444;line-height:1.75;margin:12px 0;min-height:60px;text-align:left;white-space:pre-line}
+.bname{font-size:20px;font-weight:700;color:#c2185b;margin-bottom:6px}
+.wish{font-size:15px;color:#444;line-height:1.75;margin:12px 0;min-height:60px;text-align:left;white-space:pre-wrap}
 .thanks{font-size:13px;color:#888;border-top:1px dashed #ddd;padding-top:14px;margin-top:10px;font-style:italic;opacity:0;transition:opacity 1.2s}
+.bye{color:#fff;font-size:18px;text-align:center;line-height:1.8;animation:pop .5s}
 @media (max-width:375px),(max-height:680px){
   .card{padding:22px 18px}.emoji{font-size:42px}h2{font-size:19px}.sub{margin-bottom:16px}
-  .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:42px}
+  .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:44px}
 }
 </style>
 </head>
@@ -77,16 +80,28 @@ input.bad{border-color:var(--red)}
 
 <script>
 const CONFIG = {
-  name: "",
-  from: "",
+  name: "Areeba Tariq",
+  nick: "Bugo",
   dob: { day: 5, month: 12, year: 2002 },
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
-  wish: `Saalgirah bohat bohat mubarak ho! 🎂
+  wish: `Happy Birthday Bugo meri jaan,  meri zindagi, mere sakoon se jeenay ki waja 🎂❤️
 
-Allah aapko hamesha khush rakhe, har khwahish poori kare aur aapki muskurahat kabhi kam na ho.
+Kabhi socha tha apne? ke 20 July 2019 ko Snapchat pe ek simple sa "add" aage ja ke itna pakka rishta ban jayega? Us din ap sirf ek random person thi or aj ap meri puri duniya ho🌍
 
-May this year bring you endless happiness, success and love. 💖`
+Or 10 November 2021 wo din mein kabhi nahi bhool sakta jab apne pehli baar "Te Amo" kaha mujhay eee
+
+Ap meri bestie, wifey, crime partner dushman bhi ho hahaha apki hansi meri fwrt he or apke gussay me meri jaan bhasti kabhi kabhi gussa nahi karti to mujhay ajeeb lagne lag jata he ke isko kia huwa eee
+
+Bas ab kuch hi waqt ki baat hai phr inshAllah hum yeh buray wakton se nikal ke dunya ke samnay chup chup ke milne se nikal ke dunya ke samnay ek dusray ka hath pakrein ge or announce karu ga
+
+I am delighted to officially announce that Ms. Areeba Tariq daughter of Mahmood Haider is now wifey of Mr. Umair Amjad from InshaAllah to Alhamdulillah💍
+
+mein wada krta hu har mushkil khushi gham takleef me apke sath rahu ga or kabhi apko chor ke nahi bhaagu ga
+
+Allah apko hamesha khush rakhe, sehat de or apki har dua qubool kare. Ameen. 🤲
+
+Happy Birthday once again meri hamesha rehne wali khushi❤️✨`
 };
 
 const app = document.getElementById('app');
@@ -98,32 +113,29 @@ function shakeCard(){ const c = app.querySelector('.card'); c.classList.remove('
 
 function intro(){
   render(`<div class="emoji">🎁</div>
-    <h2>Aapke liye ek chhota sa surprise!</h2>
-    <p class="sub">A little puzzle is waiting for you.<br>Har sawal ka sahi jawab do aur aage barho ✨</p>
-    <button class="btn full" onclick="initAudio();q1()">Start Karo 🚀</button>
-    <p class="note">🔊 Sound ke liye phone silent mode pe na rakhein</p>`);
+    <h2 style="margin-bottom:10px">Dear <span class="hl">${CONFIG.name}</span>, a mini surprise for you!</h2>
+    <p class="sub">A little puzzle is waiting for you.<br>Answer every question correctly to move ahead ✨</p>
+    <button class="btn full" onclick="initAudio();q1()">Start 🚀</button>
+    <p class="note">🔊 For sound, please keep your phone off silent mode</p>`);
 }
 
 function q1(){
   render(`<div class="step">Step 1 of 5</div><div class="emoji">💕</div>
     <h2>Are you in love with someone?</h2>
-    <p class="sub">Kya aapko kisi se pyaar hai? Sach sach batana 😉</p>
     <div class="btns">
       <button class="btn" onclick="q2()">Yes 💖</button>
       <button class="btn ghost" onclick="loveNo()">No 🙅‍♀️</button>
     </div><div id="msg" class="msg"></div>`);
 }
 function loveNo(){
-  shakeCard();
-  showMsg('err', `😊 Mujhe pata hai tumhe kisi se pyaar hai, lihaza yeh option aapke liye nahi hai. Sorry!<br><small>I know you're in love, so this option isn't for you!</small>`);
-  timer = setTimeout(q1, 3200);
+  shakeCard(); buzz();
+  showMsg('err', `😊 Sorry! I know you're in love, so this option isn't for you!`);
 }
 
 function q2(){
   const list = CONFIG.names.map(n => `<button class="btn" onclick="pick(this,'${n}')">${n}</button>`).join('');
   render(`<div class="step">Step 2 of 5</div><div class="emoji">🤔</div>
-    <h2>To phir woh khush-naseeb kaun hai?</h2>
-    <p class="sub">Who is that lucky person? Choose wisely 😏</p>
+    <h2>Who is that lucky person? Choose wisely 😏</h2>
     <div class="names">${list}</div><div id="msg" class="msg"></div>`);
 }
 function pick(btn, n){
@@ -136,14 +148,13 @@ function pick(btn, n){
   } else {
     btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
     buzz();
-    showMsg('err', `😏 Mujhe sab samajh aa raha hai, kyun ghalat naam choose kar rahi ho!<br><small>I can see what you're doing... try again!</small>`);
+    showMsg('err', `😏 Try again!!<br><small>I can see what you're doing... As per your cutest name, ${CONFIG.name}, only ${CONFIG.correctName} suits you. It's just my recommendation!</small>`);
   }
 }
 
 function q3(){
   render(`<div class="step">Step 3 of 5</div><div class="emoji">🎂</div>
-    <h2>Kya aaj aapki birthday hai?</h2>
-    <p class="sub">Is today your birthday?</p>
+    <h2>Is today your birthday?</h2>
     <div class="btns">
       <button class="btn" onclick="q4()">Yes 🎉</button>
       <button class="btn ghost" onclick="bdayNo()">No 😐</button>
@@ -151,20 +162,13 @@ function q3(){
 }
 function bdayNo(){
   shakeCard(); buzz();
-  showMsg('err', `❌ Ghalat jawab! Apni hi birthday bhool gayi? 🙄<br><small>Wrong answer, think again!</small>`);
+  showMsg('err', `❌ Wrong answer, think again!`);
 }
 
-const dobJokes = [
-  "😂 Yeh kis ki date of birth likh di? Apni likho, padosi ki nahi!",
-  "🤭 Birthday ki khushi mein apni date hi bhool gayi?",
-  "🙈 Calendar se poochh lo, woh jhooth nahi bolta!",
-  "😜 Itna mushkil sawal to nahi tha... ek baar aur!"
-];
-let dobTries = 0;
 function q4(){
   render(`<div class="step">Step 4 of 5</div><div class="emoji">📅</div>
-    <h2>Apni date of birth likho</h2>
-    <p class="sub">Type your date of birth<br><b>DD-MM-YYYY</b></p>
+    <h2 style="margin-bottom:6px">Type your date of birth</h2>
+    <p class="sub"><b>DD-MM-YYYY</b></p>
     <input id="dob" placeholder="DD-MM-YYYY" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
       enterkeyhint="done" onkeydown="if(event.key==='Enter')checkDob()">
     <button class="btn full" onclick="checkDob()">Check ✅</button>
@@ -185,12 +189,12 @@ function checkDob(){
   }
   if(ok){
     input.classList.remove('bad'); input.blur(); chime();
-    showMsg('ok', `🎉 Bilkul sahi! Kya memory hai 😎<br><small>Perfect, you got it!</small>`);
+    showMsg('ok', `🎉 Perfect, you got it! 😎`);
     timer = setTimeout(q5, 2000);
   } else {
     input.classList.add('bad'); shakeCard(); buzz();
-    showMsg('err', `${dobJokes[dobTries++ % dobJokes.length]}
-      <span class="hint">💡 Hint: Aapka saal ${d.year} hai, baaqi aap khud yaad karo 😉</span>`);
+    showMsg('err', `😂 ${CONFIG.nick}, type your own date of birth, not your Ex's!
+      <span class="hint">💡 Hint: Your year is ${d.year}, the rest you have to remember 😉</span>`);
   }
 }
 
@@ -203,8 +207,7 @@ function calcAge(){
 }
 function q5(){
   render(`<div class="step">Step 5 of 5</div><div class="emoji">🔢</div>
-    <h2>Ab apni exact age likho</h2>
-    <p class="sub">Now type your exact age. No cheating! 🤫</p>
+    <h2>Now type your exact age. No cheating! 🤫</h2>
     <input id="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="e.g. 20" autocomplete="off"
       enterkeyhint="done" onkeydown="if(event.key==='Enter')checkAge()">
     <button class="btn full" onclick="checkAge()">Check ✅</button>
@@ -230,8 +233,7 @@ function checkAge(){
 function countdown(){
   const R = 88, C = 2 * Math.PI * R;
   render(`<div class="step">Final Surprise</div>
-    <h2>Get ready... ⏳</h2>
-    <p class="sub">Kuch khaas aane wala hai!</p>
+    <h2 style="margin-bottom:10px">Get ready... ⏳</h2>
     <div class="clock">
       <svg viewBox="0 0 200 200">
         <defs><linearGradient id="g"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs>
@@ -257,15 +259,16 @@ function countdown(){
 
 function celebrate(){
   render(`<div class="emoji">🎂</div>
-    <div class="big">Happy Birthday${CONFIG.name ? '<br>' + CONFIG.name : ''}!</div>
-    <p class="sub">🎉 Saalgirah Mubarak 🎉</p>
+    <div class="big">Happy Birthday!</div>
+    <div class="bname">${CONFIG.name} (${CONFIG.nick})</div>
+    <p class="sub" style="margin-bottom:8px">🎉 Saalgirah Mubarak 🎉</p>
     <div class="wish" id="wish"></div>
     <div class="thanks" id="thanks">
       🙏 Thank you! Hope so tumhe yeh choti si puzzle pasand aayi hogi 💝<br>
       I hope you enjoyed this little puzzle, made with love just for you.
-      ${CONFIG.from ? '<br><br>~ ' + CONFIG.from : ''}
     </div>
-    <button class="btn full" style="margin-top:18px" onclick="party();playSong()">Celebrate Again 🎊</button>`);
+    <button class="btn full" style="margin-top:18px" onclick="party();playSong()">Celebrate Again 🎊</button>
+    <button class="btn ghost full" style="margin-top:10px" onclick="askHappy()">Close ✖️</button>`);
   party(); playSong();
   typeWriter(CONFIG.wish, document.getElementById('wish'), () => {
     document.getElementById('thanks').style.opacity = 1;
@@ -275,11 +278,30 @@ function typeWriter(text, el, done){
   let i = 0;
   (function step(){
     if(!document.body.contains(el)) return;
-    el.textContent = text.slice(0, ++i);
-    if(i < text.length) setTimeout(step, 30); else done && done();
+    i += 2;
+    el.textContent = text.slice(0, i);
+    if(i < text.length) setTimeout(step, 20); else done && done();
   })();
 }
 function party(){ confettiBurst(220); balloons(14); }
+
+function askHappy(){
+  render(`<div class="emoji">🥰</div>
+    <h2>Are you now happy?</h2>
+    <div class="btns">
+      <button class="btn" onclick="closePuzzle()">Yes 😊</button>
+      <button class="btn ghost" onclick="happyNo()">No 😒</button>
+    </div><div id="msg" class="msg"></div>`);
+}
+function happyNo(){
+  shakeCard(); buzz();
+  showMsg('err', `Fuck You! jitna marzi kar lu aapke liye aap nahi mere se khush ho sakti`);
+}
+function closePuzzle(){
+  clearTimeout(timer);
+  try{ window.close(); }catch(e){}
+  app.innerHTML = `<div class="bye">💖<br>Puzzle closed</div>`;
+}
 
 const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
 let parts = [], running = false, W = 0, H = 0;
