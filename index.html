@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>🎁 A Mini Surprise For You</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
 <style>
 :root{--pink:#ff4f8b;--purple:#7b2ff7;--green:#22c55e;--red:#ef4444}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -70,10 +70,16 @@ input.bad{border-color:var(--red)}
 .bname{font-size:20px;font-weight:700;color:#c2185b;margin-bottom:6px}
 .wish{font-size:15px;color:#444;line-height:1.75;margin:12px 0;min-height:60px;text-align:left;white-space:pre-wrap}
 .thanks{font-size:13px;color:#888;border-top:1px dashed #ddd;padding-top:14px;margin-top:10px;font-style:italic;opacity:0;transition:opacity 1.2s}
+.love{font-size:32px;font-weight:800;line-height:1.25;margin:6px 0 12px;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+.chance{font-size:17px;font-weight:600;color:#444;margin-bottom:18px}
+.closing{font-size:14px;color:#777;border-top:1px dashed #ddd;padding-top:14px}
+.closing b{display:block;font-size:48px;color:var(--purple);line-height:1.2;margin-top:4px}
 .bye{color:#fff;font-size:18px;text-align:center;line-height:1.8;animation:pop .5s}
 @media (max-width:375px),(max-height:680px){
   .card{padding:22px 18px}.emoji{font-size:42px}h2{font-size:19px}.sub{margin-bottom:16px}
-  .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:44px}
+  .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:44px}.love{font-size:27px}
 }
 </style>
 </head>
@@ -89,6 +95,7 @@ const CONFIG = {
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
   waitSeconds: 10,
+  closeSeconds: 5,
   wish: `Happy Birthday Bugo meri jaan,  meri zindagi, mere sakoon se jeenay ki waja 🎂❤️
 
 Kabhi socha tha apne? ke 20 July 2019 ko Snapchat pe ek simple sa "add" aage ja ke itna pakka rishta ban jayega? Us din ap sirf ek random person thi or aj ap meri puri duniya ho🌍
@@ -309,13 +316,30 @@ function askHappy(){
   render(`<div class="emoji">🥰</div>
     <h2>Are you now happy?</h2>
     <div class="btns">
-      <button class="btn" onclick="closePuzzle()">Yes 😊</button>
+      <button class="btn" onclick="loveFinale()">Yes 😊</button>
       <button class="btn ghost" onclick="happyNo()">No 😒</button>
     </div><div id="msg" class="msg"></div>`);
 }
 function happyNo(){
   shakeCard(); buzz();
   showMsg('err', `Fuck You! jitna marzi kar lu aapke liye aap nahi mere se khush ho sakti`);
+}
+
+function loveFinale(){
+  let s = CONFIG.closeSeconds;
+  render(`<div class="emoji">❤️</div>
+    <div class="love">I LOVE YOU SO MUCH ${CONFIG.nick.toUpperCase()}</div>
+    <div class="chance">Thank you for giving me a chance. 💖</div>
+    <div class="closing">This puzzle is closing now...<b id="closeCd">${s}</b></div>`);
+  confettiBurst(260); balloons(16); chime();
+  cdIv = setInterval(() => {
+    s--;
+    const el = document.getElementById('closeCd');
+    if(!el){ clearInterval(cdIv); return; }
+    el.textContent = s;
+    beep(s === 0 ? 880 : 520);
+    if(s <= 0){ clearInterval(cdIv); setTimeout(closePuzzle, 600); }
+  }, 1000);
 }
 function closePuzzle(){
   clearTimeout(timer); clearInterval(cdIv);
