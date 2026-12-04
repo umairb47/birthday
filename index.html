@@ -76,10 +76,9 @@ input.bad{border-color:var(--red)}
 <div id="app"></div>
 
 <script>
-/* ================== SETTINGS (yahan apni details badlein) ================== */
 const CONFIG = {
-  name: "",                       // uska naam, e.g. "Ayesha"
-  from: "",                       // aapka naam, e.g. "Umair"
+  name: "",
+  from: "",
   dob: { day: 5, month: 12, year: 2002 },
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
@@ -89,7 +88,6 @@ Allah aapko hamesha khush rakhe, har khwahish poori kare aur aapki muskurahat ka
 
 May this year bring you endless happiness, success and love. 💖`
 };
-/* ========================================================================== */
 
 const app = document.getElementById('app');
 let timer;
@@ -98,7 +96,6 @@ function render(html){ clearTimeout(timer); app.innerHTML = `<div class="card">$
 function showMsg(type, html){ const m = document.getElementById('msg'); m.className = 'msg ' + type + ' show'; m.innerHTML = html; }
 function shakeCard(){ const c = app.querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
 
-/* ---------- Intro ---------- */
 function intro(){
   render(`<div class="emoji">🎁</div>
     <h2>Aapke liye ek chhota sa surprise!</h2>
@@ -107,7 +104,6 @@ function intro(){
     <p class="note">🔊 Sound ke liye phone silent mode pe na rakhein</p>`);
 }
 
-/* ---------- Step 1: Love ---------- */
 function q1(){
   render(`<div class="step">Step 1 of 5</div><div class="emoji">💕</div>
     <h2>Are you in love with someone?</h2>
@@ -123,7 +119,6 @@ function loveNo(){
   timer = setTimeout(q1, 3200);
 }
 
-/* ---------- Step 2: Names ---------- */
 function q2(){
   const list = CONFIG.names.map(n => `<button class="btn" onclick="pick(this,'${n}')">${n}</button>`).join('');
   render(`<div class="step">Step 2 of 5</div><div class="emoji">🤔</div>
@@ -145,7 +140,6 @@ function pick(btn, n){
   }
 }
 
-/* ---------- Step 3: Birthday? ---------- */
 function q3(){
   render(`<div class="step">Step 3 of 5</div><div class="emoji">🎂</div>
     <h2>Kya aaj aapki birthday hai?</h2>
@@ -160,7 +154,6 @@ function bdayNo(){
   showMsg('err', `❌ Ghalat jawab! Apni hi birthday bhool gayi? 🙄<br><small>Wrong answer, think again!</small>`);
 }
 
-/* ---------- Step 4: Date of Birth ---------- */
 const dobJokes = [
   "😂 Yeh kis ki date of birth likh di? Apni likho, padosi ki nahi!",
   "🤭 Birthday ki khushi mein apni date hi bhool gayi?",
@@ -201,7 +194,6 @@ function checkDob(){
   }
 }
 
-/* ---------- Step 5: Exact Age ---------- */
 function calcAge(){
   const t = new Date(), d = CONFIG.dob;
   let a = t.getFullYear() - d.year;
@@ -235,7 +227,6 @@ function checkAge(){
   showMsg('err', `${line}<span class="hint">💡 Hint: ${CONFIG.dob.year} se aaj tak ginti karo 🧮</span>`);
 }
 
-/* ---------- Countdown Clock ---------- */
 function countdown(){
   const R = 88, C = 2 * Math.PI * R;
   render(`<div class="step">Final Surprise</div>
@@ -264,7 +255,6 @@ function countdown(){
   }, 1000);
 }
 
-/* ---------- Celebration ---------- */
 function celebrate(){
   render(`<div class="emoji">🎂</div>
     <div class="big">Happy Birthday${CONFIG.name ? '<br>' + CONFIG.name : ''}!</div>
@@ -291,7 +281,6 @@ function typeWriter(text, el, done){
 }
 function party(){ confettiBurst(220); balloons(14); }
 
-/* ---------- Confetti (Retina sharp) ---------- */
 const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
 let parts = [], running = false, W = 0, H = 0;
 const colors = ['#ff4f8b','#7b2ff7','#ffd166','#06d6a0','#4cc9f0','#ff9f1c'];
@@ -300,9 +289,90 @@ function resize(){
   W = innerWidth; H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  intro();
+}
+resize(); addEventListener('resize', resize);
+function confettiBurst(n){
+  for(let i = 0; i < n; i++) parts.push({
+    x: Math.random() * W, y: -20 - Math.random() * H * 0.6,
+    w: 6 + Math.random() * 5, h: 8 + Math.random() * 7,
+    vx: -1.5 + Math.random() * 3, vy: 2 + Math.random() * 3,
+    r: Math.random() * 360, vr: -6 + Math.random() * 12,
+    c: colors[Math.random() * colors.length | 0]
+  });
+  if(!running){ running = true; requestAnimationFrame(loop); }
+}
+function loop(){
+  cx.clearRect(0, 0, W, H);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.r += p.vr;
+    cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r * Math.PI / 180);
+    cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+  });
+  parts = parts.filter(p => p.y < H + 30);
+  if(parts.length) requestAnimationFrame(loop);
+  else { running = false; cx.clearRect(0, 0, W, H); }
+}
+
+function balloons(n){
+  for(let i = 0; i < n; i++){
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.left = Math.random() * 88 + 'vw';
+    b.style.background = colors[i % colors.length];
+    b.style.setProperty('--drift', (Math.random() * 120 - 60) + 'px');
+    b.style.animationDuration = (6 + Math.random() * 5) + 's';
+    b.style.animationDelay = Math.random() * 2 + 's';
+    document.body.appendChild(b);
+    setTimeout(() => b.remove(), 14000);
+  }
+}
+setInterval(() => {
+  if(document.hidden) return;
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['💖','💕','✨','💗','🎈'][Math.random() * 5 | 0];
+  h.style.left = Math.random() * 95 + 'vw';
+  h.style.fontSize = (14 + Math.random() * 16) + 'px';
+  h.style.animationDuration = (6 + Math.random() * 6) + 's';
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 13000);
+}, 800);
+
+let actx;
+function initAudio(){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const b = actx.createBuffer(1, 1, 22050), s = actx.createBufferSource();
+    s.buffer = b; s.connect(actx.destination); s.start(0);
+  }catch(e){}
+}
+function tone(freq, start, dur, vol, type){
+  if(!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.linearRampToValueAtTime(vol, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, start + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+function beep(f){ if(actx) tone(f, actx.currentTime, 0.15, 0.12); }
+function chime(){ if(!actx) return; const t = actx.currentTime; tone(659, t, .2, .12); tone(988, t + .12, .3, .12); }
+function buzz(){ if(actx) tone(150, actx.currentTime, .25, .1, 'square'); }
+function playSong(){
+  if(!actx) return;
+  if(actx.state === 'suspended') actx.resume();
+  const N = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const song = [['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],
+                ['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+                ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],
+                ['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',2]];
+  let t = actx.currentTime + 0.2; const beat = 0.42;
+  song.forEach(([n, d]) => { tone(N[n], t, d * beat * 0.95, 0.2); t += d * beat; });
+}
+
+intro();
 </script>
 </body>
 </html>
-}
-resize(); addEventListener('resize',
