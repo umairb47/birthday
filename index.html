@@ -1,0 +1,304 @@
+<!-- Birthday Puzzle | Free & Open Source | MIT License -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0b3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🎁 A Little Surprise For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff4f8b;--purple:#7b2ff7;--green:#22c55e;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Poppins',-apple-system,sans-serif;color:#2b2b2b;touch-action:manipulation;-webkit-text-size-adjust:100%;
+  background:linear-gradient(135deg,#1a0b2e,#3b0f4f,#6a1b5a,#2a0b3e);background-size:300% 300%;animation:bg 12s ease infinite}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.heart{position:fixed;bottom:-40px;opacity:.55;animation:rise linear forwards;pointer-events:none;z-index:1}
+@keyframes rise{to{transform:translateY(-115vh) rotate(35deg);opacity:0}}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;
+  padding:calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+.card{background:#fff;width:100%;max-width:400px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:26px;padding:30px 22px;text-align:center;
+  box-shadow:0 25px 60px rgba(0,0,0,.45);animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.step{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--purple);font-weight:600;margin-bottom:10px}
+.emoji{font-size:52px;margin-bottom:8px}
+h2{font-size:21px;margin-bottom:6px;color:#1f1f1f;line-height:1.3}
+.sub{font-size:14px;color:#777;margin-bottom:22px;line-height:1.5}
+.note{font-size:12px;color:#999;margin-top:16px}
+.btns{display:flex;gap:12px;justify-content:center}
+.btns .btn{flex:1}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:16px;padding:15px 24px;min-height:50px;border-radius:50px;transition:transform .15s;color:#fff;
+  background:linear-gradient(135deg,var(--pink),var(--purple));box-shadow:0 6px 18px rgba(123,47,247,.35);-webkit-appearance:none;appearance:none}
+.btn:active{transform:scale(.95)}
+@media (hover:hover){.btn:hover{transform:translateY(-2px)}}
+.btn.ghost{background:#f1f1f5;color:#444;box-shadow:none}
+.btn.full{width:100%}
+.names{display:flex;flex-direction:column;gap:10px}
+.names .btn{width:100%;background:#f4f0ff;color:#3b2a66;box-shadow:none}
+.names .btn.wrong{background:var(--red);color:#fff;animation:shake .4s}
+.names .btn.right{background:var(--green);color:#fff}
+.msg{margin-top:16px;padding:12px 14px;border-radius:14px;font-size:14px;display:none;line-height:1.55;text-align:center}
+.msg.show{display:block;animation:pop .3s}
+.msg small{opacity:.8}
+.msg.err{background:#fde8e8;color:#b91c1c;border:1px solid #fca5a5}
+.msg.ok{background:#e7f8ee;color:#15803d;border:1px solid #86efac}
+.hint{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed #fca5a5;color:#92400e}
+.shake{animation:shake .4s !important}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+input{width:100%;padding:15px;border-radius:14px;border:2px solid #e5e0f5;font-family:inherit;font-size:18px;text-align:center;margin-bottom:14px;outline:none;
+  -webkit-appearance:none;appearance:none;background:#fff;color:#222}
+input:focus{border-color:var(--purple)}
+input.bad{border-color:var(--red)}
+.clock{position:relative;width:200px;height:200px;margin:10px auto}
+.clock svg{transform:rotate(-90deg);width:100%;height:100%}
+.clock .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:700;color:var(--purple)}
+.tick{animation:tick .5s}
+@keyframes tick{from{transform:scale(1.5);opacity:.2}to{transform:scale(1);opacity:1}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+.balloon{position:fixed;bottom:-160px;width:52px;height:66px;border-radius:50% 50% 48% 48%;z-index:5;animation:float linear forwards;pointer-events:none;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.balloon::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:65px;background:rgba(255,255,255,.6)}
+@keyframes float{to{transform:translateY(-135vh) translateX(var(--drift))}}
+.big{font-family:'Great Vibes',cursive;font-size:50px;line-height:1.1;margin-bottom:6px;
+  background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wish{font-size:15px;color:#444;line-height:1.75;margin:12px 0;min-height:60px;text-align:left;white-space:pre-line}
+.thanks{font-size:13px;color:#888;border-top:1px dashed #ddd;padding-top:14px;margin-top:10px;font-style:italic;opacity:0;transition:opacity 1.2s}
+@media (max-width:375px),(max-height:680px){
+  .card{padding:22px 18px}.emoji{font-size:42px}h2{font-size:19px}.sub{margin-bottom:16px}
+  .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:42px}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="app"></div>
+
+<script>
+/* ================== SETTINGS (yahan apni details badlein) ================== */
+const CONFIG = {
+  name: "",                       // uska naam, e.g. "Ayesha"
+  from: "",                       // aapka naam, e.g. "Umair"
+  dob: { day: 5, month: 12, year: 2002 },
+  correctName: "Umair Amjad",
+  names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
+  wish: `Saalgirah bohat bohat mubarak ho! 🎂
+
+Allah aapko hamesha khush rakhe, har khwahish poori kare aur aapki muskurahat kabhi kam na ho.
+
+May this year bring you endless happiness, success and love. 💖`
+};
+/* ========================================================================== */
+
+const app = document.getElementById('app');
+let timer;
+
+function render(html){ clearTimeout(timer); app.innerHTML = `<div class="card">${html}</div>`; }
+function showMsg(type, html){ const m = document.getElementById('msg'); m.className = 'msg ' + type + ' show'; m.innerHTML = html; }
+function shakeCard(){ const c = app.querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+
+/* ---------- Intro ---------- */
+function intro(){
+  render(`<div class="emoji">🎁</div>
+    <h2>Aapke liye ek chhota sa surprise!</h2>
+    <p class="sub">A little puzzle is waiting for you.<br>Har sawal ka sahi jawab do aur aage barho ✨</p>
+    <button class="btn full" onclick="initAudio();q1()">Start Karo 🚀</button>
+    <p class="note">🔊 Sound ke liye phone silent mode pe na rakhein</p>`);
+}
+
+/* ---------- Step 1: Love ---------- */
+function q1(){
+  render(`<div class="step">Step 1 of 5</div><div class="emoji">💕</div>
+    <h2>Are you in love with someone?</h2>
+    <p class="sub">Kya aapko kisi se pyaar hai? Sach sach batana 😉</p>
+    <div class="btns">
+      <button class="btn" onclick="q2()">Yes 💖</button>
+      <button class="btn ghost" onclick="loveNo()">No 🙅‍♀️</button>
+    </div><div id="msg" class="msg"></div>`);
+}
+function loveNo(){
+  shakeCard();
+  showMsg('err', `😊 Mujhe pata hai tumhe kisi se pyaar hai, lihaza yeh option aapke liye nahi hai. Sorry!<br><small>I know you're in love, so this option isn't for you!</small>`);
+  timer = setTimeout(q1, 3200);
+}
+
+/* ---------- Step 2: Names ---------- */
+function q2(){
+  const list = CONFIG.names.map(n => `<button class="btn" onclick="pick(this,'${n}')">${n}</button>`).join('');
+  render(`<div class="step">Step 2 of 5</div><div class="emoji">🤔</div>
+    <h2>To phir woh khush-naseeb kaun hai?</h2>
+    <p class="sub">Who is that lucky person? Choose wisely 😏</p>
+    <div class="names">${list}</div><div id="msg" class="msg"></div>`);
+}
+function pick(btn, n){
+  if(n === CONFIG.correctName){
+    btn.classList.add('right');
+    app.querySelectorAll('.names .btn').forEach(b => b.disabled = true);
+    showMsg('ok', `💖 Yeh insaan to naam se hi aapka lagta hai!<br><small>This one already sounds like yours.</small>`);
+    confettiBurst(70); chime();
+    timer = setTimeout(q3, 2800);
+  } else {
+    btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    buzz();
+    showMsg('err', `😏 Mujhe sab samajh aa raha hai, kyun ghalat naam choose kar rahi ho!<br><small>I can see what you're doing... try again!</small>`);
+  }
+}
+
+/* ---------- Step 3: Birthday? ---------- */
+function q3(){
+  render(`<div class="step">Step 3 of 5</div><div class="emoji">🎂</div>
+    <h2>Kya aaj aapki birthday hai?</h2>
+    <p class="sub">Is today your birthday?</p>
+    <div class="btns">
+      <button class="btn" onclick="q4()">Yes 🎉</button>
+      <button class="btn ghost" onclick="bdayNo()">No 😐</button>
+    </div><div id="msg" class="msg"></div>`);
+}
+function bdayNo(){
+  shakeCard(); buzz();
+  showMsg('err', `❌ Ghalat jawab! Apni hi birthday bhool gayi? 🙄<br><small>Wrong answer, think again!</small>`);
+}
+
+/* ---------- Step 4: Date of Birth ---------- */
+const dobJokes = [
+  "😂 Yeh kis ki date of birth likh di? Apni likho, padosi ki nahi!",
+  "🤭 Birthday ki khushi mein apni date hi bhool gayi?",
+  "🙈 Calendar se poochh lo, woh jhooth nahi bolta!",
+  "😜 Itna mushkil sawal to nahi tha... ek baar aur!"
+];
+let dobTries = 0;
+function q4(){
+  render(`<div class="step">Step 4 of 5</div><div class="emoji">📅</div>
+    <h2>Apni date of birth likho</h2>
+    <p class="sub">Type your date of birth<br><b>DD-MM-YYYY</b></p>
+    <input id="dob" placeholder="DD-MM-YYYY" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+      enterkeyhint="done" onkeydown="if(event.key==='Enter')checkDob()">
+    <button class="btn full" onclick="checkDob()">Check ✅</button>
+    <div id="msg" class="msg"></div>`);
+}
+function checkDob(){
+  const input = document.getElementById('dob');
+  const p = input.value.trim().toLowerCase().split(/[\s\-\/\.,]+/).filter(Boolean);
+  const d = CONFIG.dob;
+  const months = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+  let ok = false;
+  if(p.length === 3){
+    const dayOk = /^\d{1,2}$/.test(p[0]) && +p[0] === d.day;
+    const monOk = (/^\d{1,2}$/.test(p[1]) && +p[1] === d.month) ||
+                  (p[1].length >= 3 && months[d.month - 1].startsWith(p[1]));
+    const yearOk = p[2] === String(d.year) || p[2] === String(d.year).slice(-2);
+    ok = dayOk && monOk && yearOk;
+  }
+  if(ok){
+    input.classList.remove('bad'); input.blur(); chime();
+    showMsg('ok', `🎉 Bilkul sahi! Kya memory hai 😎<br><small>Perfect, you got it!</small>`);
+    timer = setTimeout(q5, 2000);
+  } else {
+    input.classList.add('bad'); shakeCard(); buzz();
+    showMsg('err', `${dobJokes[dobTries++ % dobJokes.length]}
+      <span class="hint">💡 Hint: Aapka saal ${d.year} hai, baaqi aap khud yaad karo 😉</span>`);
+  }
+}
+
+/* ---------- Step 5: Exact Age ---------- */
+function calcAge(){
+  const t = new Date(), d = CONFIG.dob;
+  let a = t.getFullYear() - d.year;
+  const m = t.getMonth() + 1;
+  if(m < d.month || (m === d.month && t.getDate() < d.day)) a--;
+  return a;
+}
+function q5(){
+  render(`<div class="step">Step 5 of 5</div><div class="emoji">🔢</div>
+    <h2>Ab apni exact age likho</h2>
+    <p class="sub">Now type your exact age. No cheating! 🤫</p>
+    <input id="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="e.g. 20" autocomplete="off"
+      enterkeyhint="done" onkeydown="if(event.key==='Enter')checkAge()">
+    <button class="btn full" onclick="checkAge()">Check ✅</button>
+    <div id="msg" class="msg"></div>`);
+}
+function checkAge(){
+  const input = document.getElementById('age');
+  const v = parseInt(input.value, 10), a = calcAge();
+  if(v === a){
+    input.classList.remove('bad'); input.blur(); chime();
+    showMsg('ok', `🥳 Sahi jawab! ${a} saal ki ho gayi aap!<br><small>Get ready for your surprise...</small>`);
+    timer = setTimeout(countdown, 2000);
+    return;
+  }
+  input.classList.add('bad'); shakeCard(); buzz();
+  let line;
+  if(isNaN(v)) line = "🔢 Sirf number likho please!";
+  else if(v > a) line = "👵😂 Arey! Itni bhi buzurg nahi ho aap. Thora kam karo!";
+  else line = "🍼😂 Itni bhi bachi nahi ho aap! Thora zyada socho.";
+  showMsg('err', `${line}<span class="hint">💡 Hint: ${CONFIG.dob.year} se aaj tak ginti karo 🧮</span>`);
+}
+
+/* ---------- Countdown Clock ---------- */
+function countdown(){
+  const R = 88, C = 2 * Math.PI * R;
+  render(`<div class="step">Final Surprise</div>
+    <h2>Get ready... ⏳</h2>
+    <p class="sub">Kuch khaas aane wala hai!</p>
+    <div class="clock">
+      <svg viewBox="0 0 200 200">
+        <defs><linearGradient id="g"><stop offset="0" stop-color="#ff4f8b"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs>
+        <circle cx="100" cy="100" r="${R}" stroke="#f0eaff" stroke-width="12" fill="none"/>
+        <circle id="ring" cx="100" cy="100" r="${R}" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round"
+          stroke-dasharray="${C}" stroke-dashoffset="0" style="transition:stroke-dashoffset 1s linear"/>
+      </svg>
+      <div class="num" id="num">10</div>
+    </div>`);
+  let n = 10; beep(520);
+  const ring = document.getElementById('ring');
+  const iv = setInterval(() => {
+    n--;
+    const el = document.getElementById('num');
+    if(!el){ clearInterval(iv); return; }
+    el.textContent = n;
+    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    ring.style.strokeDashoffset = C * (1 - n / 10);
+    beep(n === 0 ? 880 : 520);
+    if(n <= 0){ clearInterval(iv); setTimeout(celebrate, 700); }
+  }, 1000);
+}
+
+/* ---------- Celebration ---------- */
+function celebrate(){
+  render(`<div class="emoji">🎂</div>
+    <div class="big">Happy Birthday${CONFIG.name ? '<br>' + CONFIG.name : ''}!</div>
+    <p class="sub">🎉 Saalgirah Mubarak 🎉</p>
+    <div class="wish" id="wish"></div>
+    <div class="thanks" id="thanks">
+      🙏 Thank you! Hope so tumhe yeh choti si puzzle pasand aayi hogi 💝<br>
+      I hope you enjoyed this little puzzle, made with love just for you.
+      ${CONFIG.from ? '<br><br>~ ' + CONFIG.from : ''}
+    </div>
+    <button class="btn full" style="margin-top:18px" onclick="party();playSong()">Celebrate Again 🎊</button>`);
+  party(); playSong();
+  typeWriter(CONFIG.wish, document.getElementById('wish'), () => {
+    document.getElementById('thanks').style.opacity = 1;
+  });
+}
+function typeWriter(text, el, done){
+  let i = 0;
+  (function step(){
+    if(!document.body.contains(el)) return;
+    el.textContent = text.slice(0, ++i);
+    if(i < text.length) setTimeout(step, 30); else done && done();
+  })();
+}
+function party(){ confettiBurst(220); balloons(14); }
+
+/* ---------- Confetti (Retina sharp) ---------- */
+const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+let parts = [], running = false, W = 0, H = 0;
+const colors = ['#ff4f8b','#7b2ff7','#ffd166','#06d6a0','#4cc9f0','#ff9f1c'];
+function resize(){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize(); addEventListener('resize',
