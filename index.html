@@ -37,6 +37,7 @@ h2{font-size:21px;margin-bottom:22px;color:#1f1f1f;line-height:1.35}
 @media (hover:hover){.btn:hover{transform:translateY(-2px)}}
 .btn.ghost{background:#f1f1f5;color:#444;box-shadow:none}
 .btn.full{width:100%}
+.btn:disabled{cursor:default}
 .names{display:flex;flex-direction:column;gap:10px}
 .names .btn{width:100%;background:#f4f0ff;color:#3b2a66;box-shadow:none}
 .names .btn.wrong{background:var(--red);color:#fff;animation:shake .4s}
@@ -47,6 +48,8 @@ h2{font-size:21px;margin-bottom:22px;color:#1f1f1f;line-height:1.35}
 .msg.err{background:#fde8e8;color:#b91c1c;border:1px solid #fca5a5}
 .msg.ok{background:#e7f8ee;color:#15803d;border:1px solid #86efac}
 .hint{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed #fca5a5;color:#92400e}
+.cd{display:block;margin-top:10px;padding-top:10px;border-top:1px dashed #86efac;font-size:13px;color:#166534}
+.cd b{display:inline-block;min-width:26px;font-size:18px;color:var(--purple)}
 .shake{animation:shake .4s !important}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 input{width:100%;padding:15px;border-radius:14px;border:2px solid #e5e0f5;font-family:inherit;font-size:18px;text-align:center;margin-bottom:14px;outline:none;
@@ -85,6 +88,7 @@ const CONFIG = {
   dob: { day: 5, month: 12, year: 2002 },
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
+  waitSeconds: 10,
   wish: `Happy Birthday Bugo meri jaan,  meri zindagi, mere sakoon se jeenay ki waja 🎂❤️
 
 Kabhi socha tha apne? ke 20 July 2019 ko Snapchat pe ek simple sa "add" aage ja ke itna pakka rishta ban jayega? Us din ap sirf ek random person thi or aj ap meri puri duniya ho🌍
@@ -105,11 +109,24 @@ Happy Birthday once again meri hamesha rehne wali khushi❤️✨`
 };
 
 const app = document.getElementById('app');
-let timer;
+let timer, cdIv;
 
-function render(html){ clearTimeout(timer); app.innerHTML = `<div class="card">${html}</div>`; }
+function render(html){ clearTimeout(timer); clearInterval(cdIv); app.innerHTML = `<div class="card">${html}</div>`; }
 function showMsg(type, html){ const m = document.getElementById('msg'); m.className = 'msg ' + type + ' show'; m.innerHTML = html; }
 function shakeCard(){ const c = app.querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+
+function okThen(html, label, next){
+  let s = CONFIG.waitSeconds;
+  showMsg('ok', `${html}<span class="cd">${label} <b id="cd">${s}</b></span>`);
+  clearInterval(cdIv);
+  cdIv = setInterval(() => {
+    s--;
+    const el = document.getElementById('cd');
+    if(!el){ clearInterval(cdIv); return; }
+    el.textContent = s;
+    if(s <= 0){ clearInterval(cdIv); next(); }
+  }, 1000);
+}
 
 function intro(){
   render(`<div class="emoji">🎁</div>
@@ -140,11 +157,10 @@ function q2(){
 }
 function pick(btn, n){
   if(n === CONFIG.correctName){
+    app.querySelectorAll('.names .btn').forEach(b => { b.classList.remove('wrong'); b.disabled = true; });
     btn.classList.add('right');
-    app.querySelectorAll('.names .btn').forEach(b => b.disabled = true);
-    showMsg('ok', `💖 Yeh insaan to naam se hi aapka lagta hai!<br><small>This one already sounds like yours.</small>`);
     confettiBurst(70); chime();
-    timer = setTimeout(q3, 2800);
+    okThen(`💖 Yeh insaan to naam se hi aapka lagta hai!`, `Next question in`, q3);
   } else {
     btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
     buzz();
@@ -171,11 +187,12 @@ function q4(){
     <p class="sub"><b>DD-MM-YYYY</b></p>
     <input id="dob" placeholder="DD-MM-YYYY" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
       enterkeyhint="done" onkeydown="if(event.key==='Enter')checkDob()">
-    <button class="btn full" onclick="checkDob()">Check ✅</button>
+    <button class="btn full" id="dobBtn" onclick="checkDob()">Check ✅</button>
     <div id="msg" class="msg"></div>`);
 }
 function checkDob(){
   const input = document.getElementById('dob');
+  if(input.disabled) return;
   const p = input.value.trim().toLowerCase().split(/[\s\-\/\.,]+/).filter(Boolean);
   const d = CONFIG.dob;
   const months = ["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -188,9 +205,10 @@ function checkDob(){
     ok = dayOk && monOk && yearOk;
   }
   if(ok){
-    input.classList.remove('bad'); input.blur(); chime();
-    showMsg('ok', `🎉 Perfect, you got it! 😎`);
-    timer = setTimeout(q5, 2000);
+    input.classList.remove('bad'); input.blur(); input.disabled = true;
+    document.getElementById('dobBtn').disabled = true;
+    chime();
+    okThen(`🎉 Perfect, you got it! 😎`, `Next question in`, q5);
   } else {
     input.classList.add('bad'); shakeCard(); buzz();
     showMsg('err', `😂 ${CONFIG.nick}, type your own date of birth, not your Ex's!
@@ -210,16 +228,18 @@ function q5(){
     <h2>Now type your exact age. No cheating! 🤫</h2>
     <input id="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="e.g. 20" autocomplete="off"
       enterkeyhint="done" onkeydown="if(event.key==='Enter')checkAge()">
-    <button class="btn full" onclick="checkAge()">Check ✅</button>
+    <button class="btn full" id="ageBtn" onclick="checkAge()">Check ✅</button>
     <div id="msg" class="msg"></div>`);
 }
 function checkAge(){
   const input = document.getElementById('age');
+  if(input.disabled) return;
   const v = parseInt(input.value, 10), a = calcAge();
   if(v === a){
-    input.classList.remove('bad'); input.blur(); chime();
-    showMsg('ok', `🥳 Sahi jawab! ${a} saal ki ho gayi aap!<br><small>Get ready for your surprise...</small>`);
-    timer = setTimeout(countdown, 2000);
+    input.classList.remove('bad'); input.blur(); input.disabled = true;
+    document.getElementById('ageBtn').disabled = true;
+    chime();
+    okThen(`🥳 Sahi jawab! ${a} saal ki ho gayi aap!`, `Your surprise starts in`, countdown);
     return;
   }
   input.classList.add('bad'); shakeCard(); buzz();
@@ -298,7 +318,7 @@ function happyNo(){
   showMsg('err', `Fuck You! jitna marzi kar lu aapke liye aap nahi mere se khush ho sakti`);
 }
 function closePuzzle(){
-  clearTimeout(timer);
+  clearTimeout(timer); clearInterval(cdIv);
   try{ window.close(); }catch(e){}
   app.innerHTML = `<div class="bye">💖<br>Puzzle closed</div>`;
 }
