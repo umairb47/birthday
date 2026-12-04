@@ -56,6 +56,10 @@ input{width:100%;padding:15px;border-radius:14px;border:2px solid #e5e0f5;font-f
   -webkit-appearance:none;appearance:none;background:#fff;color:#222}
 input:focus{border-color:var(--purple)}
 input.bad{border-color:var(--red)}
+.timer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0}
+.timer div{background:#f4f0ff;border-radius:14px;padding:12px 4px}
+.timer b{display:block;font-size:28px;font-weight:700;color:var(--purple);line-height:1.15}
+.timer span{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:1px}
 .clock{position:relative;width:200px;height:200px;margin:10px auto}
 .clock svg{transform:rotate(-90deg);width:100%;height:100%}
 .clock .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:700;color:var(--purple)}
@@ -80,6 +84,7 @@ input.bad{border-color:var(--red)}
 @media (max-width:375px),(max-height:680px){
   .card{padding:22px 18px}.emoji{font-size:42px}h2{font-size:19px}.sub{margin-bottom:16px}
   .clock{width:160px;height:160px}.clock .num{font-size:58px}.big{font-size:44px}.love{font-size:27px}
+  .timer b{font-size:23px}.timer span{font-size:10px}
 }
 </style>
 </head>
@@ -93,10 +98,11 @@ const CONFIG = {
   nick: "Bugo",
   dob: { day: 5, month: 12, year: 2002 },
   age: 24,
+  unlockAt: Date.UTC(2026, 11, 4, 19, 0, 0),
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
   waitSeconds: 10,
-  closeSeconds: 5,
+  closeSeconds: 10,
   wish: `Happy Birthday Bugo meri jaan,  meri zindagi, mere sakoon se jeenay ki waja 🎂❤️
 
 Kabhi socha tha apne? ke 20 July 2019 ko Snapchat pe ek simple sa "add" aage ja ke itna pakka rishta ban jayega? Us din ap sirf ek random person thi or aj ap meri puri duniya ho🌍
@@ -122,6 +128,33 @@ let timer, cdIv;
 function render(html){ clearTimeout(timer); clearInterval(cdIv); app.innerHTML = `<div class="card">${html}</div>`; }
 function showMsg(type, html){ const m = document.getElementById('msg'); m.className = 'msg ' + type + ' show'; m.innerHTML = html; }
 function shakeCard(){ const c = app.querySelector('.card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function pad(n){ return String(n).padStart(2, '0'); }
+
+function lockScreen(){
+  const target = CONFIG.unlockAt;
+  if(Date.now() >= target || location.search.indexOf('preview') !== -1){ intro(); return; }
+  render(`<div class="emoji">⏳</div>
+    <h2 style="margin-bottom:6px">Wait for your surprise!</h2>
+    <p class="sub">It will start after the remaining time shown below.</p>
+    <div class="timer">
+      <div><b id="tD">00</b><span>Days</span></div>
+      <div><b id="tH">00</b><span>Hours</span></div>
+      <div><b id="tM">00</b><span>Mins</span></div>
+      <div><b id="tS">00</b><span>Secs</span></div>
+    </div>
+    <p class="note">🔒 Unlocks on 5 December 2026 at 12:00 AM (Pakistan time)</p>`);
+  const update = () => {
+    const diff = target - Date.now();
+    if(diff <= 0){ clearInterval(cdIv); intro(); return; }
+    const s = Math.floor(diff / 1000);
+    document.getElementById('tD').textContent = pad(Math.floor(s / 86400));
+    document.getElementById('tH').textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById('tM').textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById('tS').textContent = pad(s % 60);
+  };
+  update();
+  cdIv = setInterval(update, 1000);
+}
 
 function okThen(html, label, next){
   let s = CONFIG.waitSeconds;
@@ -432,7 +465,7 @@ function playSong(){
   song.forEach(([n, d]) => { tone(N[n], t, d * beat * 0.95, 0.2); t += d * beat; });
 }
 
-intro();
+lockScreen();
 </script>
 </body>
 </html>
