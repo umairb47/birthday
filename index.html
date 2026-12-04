@@ -92,6 +92,7 @@ const CONFIG = {
   name: "Areeba Tariq",
   nick: "Bugo",
   dob: { day: 5, month: 12, year: 2002 },
+  age: 24,
   correctName: "Umair Amjad",
   names: ["Umair Amjad", "Mian Nadeem", "Asghar Ali", "Behlol Raza"],
   waitSeconds: 10,
@@ -223,13 +224,6 @@ function checkDob(){
   }
 }
 
-function calcAge(){
-  const t = new Date(), d = CONFIG.dob;
-  let a = t.getFullYear() - d.year;
-  const m = t.getMonth() + 1;
-  if(m < d.month || (m === d.month && t.getDate() < d.day)) a--;
-  return a;
-}
 function q5(){
   render(`<div class="step">Step 5 of 5</div><div class="emoji">🔢</div>
     <h2>Now type your exact age. No cheating! 🤫</h2>
@@ -241,7 +235,7 @@ function q5(){
 function checkAge(){
   const input = document.getElementById('age');
   if(input.disabled) return;
-  const v = parseInt(input.value, 10), a = calcAge();
+  const v = parseInt(input.value, 10), a = CONFIG.age;
   if(v === a){
     input.classList.remove('bad'); input.blur(); input.disabled = true;
     document.getElementById('ageBtn').disabled = true;
